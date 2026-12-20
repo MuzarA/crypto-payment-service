@@ -12,10 +12,11 @@
 4. Списывает деньги на кошелёк сервиса и отвечает «Деньги сняты успешно» с `txid`.
 5. Делает возврат (`POST /api/v1/payments/{id}/refund`).
 6. Хранит историю статусов каждого платежа.
+7. Веб-интерфейс «кабинет магазина» (`/`): оплата, шаги обработки, поиск, список платежей, возврат.
 
-**Проверено:** 48 автотестов и 19 Selenium-тестов проходят. Демо-скрипт отработал все 8 сценариев на настоящем Bitcoin Core 27.1 (regtest): успешная оплата, нехватка денег, нет кошелька, дубль заказа, статус, возврат, повторный возврат и неверный ключ.
+**Проверено:** 48 автотестов и 20 Selenium-тестов веб-интерфейса проходят. Демо-скрипт отработал все 8 сценариев на настоящем Bitcoin Core 27.1 (regtest): успешная оплата, нехватка денег, нет кошелька, дубль заказа, статус, возврат, повторный возврат и неверный ключ.
 
-## Документы для мидтерма
+## Документы
 
 | # | Документ |
 |---|---|
@@ -25,8 +26,8 @@
 | 4 | [Запуск на сервере (DigitalOcean)](docs/04_deploy.md) |
 | 5 | [Шпаргалка к защите](docs/05_defense_cheatsheet.md) |
 | 6 | [Тест-стратегия](docs/06_test_strategy.md) |
-| 7 | [Тест-кейсы и скриншоты Selenium](docs/07_test_cases.md) |
-| 8 | [Вопросы к защите по тестированию](docs/08_testing_defense_questions.md) |
+| 7 | [Тест-кейсы и скриншоты интерфейса](docs/07_test_cases.md) |
+| 8 | [Вопросы к защите финального проекта](docs/08_testing_defense_questions.md) |
 
 ## Быстрый старт
 
@@ -37,6 +38,7 @@ docker compose exec api python -m scripts.seed_regtest  # клиенты alice, 
 ./scripts/demo.sh                                       # демонстрация
 ```
 
+Кабинет магазина: `http://<сервер>:8000/` (ключ из `MERCHANT_API_KEYS`, по умолчанию `demo-key`)
 Swagger UI: `http://<сервер>:8000/docs`
 
 Без Docker и Bitcoin Core (имитация кошелька):
@@ -49,11 +51,11 @@ WALLET_BACKEND=fake uvicorn app.main:app --reload
 
 ## Selenium-тесты
 
-Selenium открывает Swagger UI (`/docs`) в Chrome и проходит шаги тест-кейсов из [docs/07_test_cases.md](docs/07_test_cases.md). Сервис тесты запускают сами (имитация кошелька).
+Selenium открывает кабинет магазина (`/`) в Chrome и проходит шаги тест-кейсов из [docs/07_test_cases.md](docs/07_test_cases.md): вводит ключ, оплачивает, делает возврат и сверяет шаги обработки с ветками sequence-диаграммы. Сервис тесты запускают сами (имитация кошелька), интернет не нужен.
 
 ```bash
 pip install -r requirements-ui.txt
-pytest ui_tests -v                 # 19 тестов, браузер скрыт
+pytest ui_tests -v                 # 20 тестов, браузер скрыт
 HEADLESS=0 pytest ui_tests -v      # с окном браузера (PowerShell: $env:HEADLESS="0")
 ```
 
@@ -66,10 +68,11 @@ app/
   services/    PaymentService — бизнес-логика
   adapters/    Bitcoin Core (JSON-RPC), SQLite, имитации для тестов
   api/         FastAPI: роуты, схемы, API-ключи
+  web/         веб-интерфейс «кабинет магазина» (index.html)
   main.py      сборка приложения (Dependency Injection)
 docker/bitcoind/  Dockerfile Bitcoin Core
 scripts/       seed_regtest.py (тестовые клиенты), demo.sh (демо)
 tests/         автотесты (pytest)
-ui_tests/      Selenium-тесты через Swagger UI
+ui_tests/      Selenium-тесты веб-интерфейса (Page Object PaymentPage)
 docs/          требования, диаграммы, архитектура, деплой, шпаргалка
 ```

@@ -1,4 +1,4 @@
-"""Общие настройки Selenium-тестов.
+"""Общие настройки Selenium-тестов веб-интерфейса (страница /).
 
 По умолчанию тесты сами запускают сервис (uvicorn, WALLET_BACKEND=fake, отдельная
 временная база) и браузер Chrome. Чтобы проверить уже запущенный сервис
@@ -29,7 +29,7 @@ import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 
-from ui_tests.swagger_page import SwaggerPage
+from ui_tests.payment_page import PaymentPage
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENSHOTS = Path(__file__).resolve().parent / "screenshots"
@@ -73,7 +73,7 @@ def base_url():
     log = tmp / "server.log"
     with open(log, "w", encoding="utf-8") as log_file:
         proc = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", os.getenv("UI_APP", "app.main:app"),
+            [sys.executable, "-m", "uvicorn", "app.main:app",
              "--host", "127.0.0.1", "--port", str(port)],
             cwd=ROOT, env=env, stdout=log_file, stderr=subprocess.STDOUT)
     url = f"http://127.0.0.1:{port}"
@@ -104,8 +104,8 @@ def driver():
 
 
 @pytest.fixture
-def swagger(driver, base_url) -> SwaggerPage:
-    return SwaggerPage(driver, base_url)
+def page(driver, base_url) -> PaymentPage:
+    return PaymentPage(driver, base_url)
 
 
 @pytest.fixture(scope="session")

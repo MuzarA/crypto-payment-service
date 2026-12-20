@@ -52,7 +52,7 @@ ufw allow 22 && ufw allow 8000 && ufw --force enable   # если включён
 curl http://<IP>:8000/health                           # {"status":"ok"}
 ```
 
-В браузере: `http://<IP>:8000/docs` открывает Swagger UI. В нём можно отправлять запросы кнопкой **Try it out** (ключ `demo-key` вводится в поле `X-API-Key`).
+В браузере: `http://<IP>:8000/` открывает кабинет магазина (веб-интерфейс, ключ `demo-key`), а `http://<IP>:8000/docs` — Swagger UI. В нём можно отправлять запросы кнопкой **Try it out** (ключ `demo-key` вводится в поле `X-API-Key`).
 
 ## 6. Демонстрация для мидтерма
 
@@ -100,4 +100,4 @@ pytest                                                 # все тесты
 WALLET_BACKEND=fake uvicorn app.main:app --reload      # без Bitcoin Core, с имитацией кошелька
 ```
 
-В режиме `fake` уже есть клиенты `alice` (1 BTC) и `bob` (0.001 BTC). Откройте http://localhost:8000/docs.
+В режиме `fake` уже есть клиенты `alice` (1 BTC) и `bob` (0.001 BTC). Откройте http://localhost:8000/ (кабинет магазина, ключ `demo-key`) или http://localhost:8000/docs (Swagger UI).

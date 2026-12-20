@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Payment Service — кабинет магазина</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
+    --accent: #f7931a; --accent-dark: #d97c0b; --ok: #16a34a; --ok-bg: #e8f7ee;
+    --bad: #dc2626; --bad-bg: #fdecec; --info: #2563eb; --info-bg: #e8effd; --grey-bg: #eef0f3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { background: #1d2330; color: #fff; padding: 14px 28px; display: flex; align-items: center;
+           gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .logo { width: 30px; height: 30px; border-radius: 50%; background: var(--accent);
+                 display: grid; place-items: center; font-weight: 700; }
+  header .key { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  header .key label { color: #c7ccd6; font-size: 13px; }
+  header input { width: 180px; background: #2b3242; border-color: #3a4256; color: #fff; }
+  header a { color: #c7ccd6; font-size: 13px; }
+  main { max-width: 1120px; margin: 24px auto; padding: 0 20px; display: grid;
+         grid-template-columns: 380px 1fr; gap: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .card h2 { font-size: 16px; margin: 0 0 14px; }
+  .stack { display: grid; gap: 20px; align-content: start; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+                  font: inherit; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #fbd19b; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button { font: inherit; border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; font-weight: 600; width: 100%; margin-top: 16px; }
+  .primary:hover { background: var(--accent-dark); }
+  .secondary { background: var(--grey-bg); color: var(--text); }
+  .secondary:hover { background: #e2e5ea; }
+  .danger { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .alert { border-radius: 8px; padding: 12px 14px; background: var(--bad-bg); color: #991b1b;
+           border: 1px solid #f6c7c7; }
+  .alert b { display: block; }
+  .hidden { display: none !important; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 0; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
+           font-weight: 700; letter-spacing: .3px; }
+  .badge.COMPLETED { background: var(--ok-bg); color: var(--ok); }
+  .badge.REFUNDED { background: var(--info-bg); color: var(--info); }
+  .badge.FAILED { background: var(--bad-bg); color: var(--bad); }
+  .badge.other { background: var(--grey-bg); color: var(--muted); }
+  .result-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .result-head .msg { font-size: 18px; font-weight: 600; }
+  dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 16px 0; }
+  dt { color: var(--muted); font-size: 13px; }
+  dd { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .flow { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 0; }
+  .flow li { display: flex; align-items: center; font-size: 12px; }
+  .flow li .step { padding: 6px 10px; border-radius: 6px; background: var(--grey-bg); font-weight: 600; }
+  .flow li .step small { display: block; font-weight: 400; color: var(--muted); }
+  .flow li[data-status="COMPLETED"] .step { background: var(--ok-bg); color: var(--ok); }
+  .flow li[data-status="REFUNDED"] .step { background: var(--info-bg); color: var(--info); }
+  .flow li[data-status="FAILED"] .step { background: var(--bad-bg); color: var(--bad); }
+  .flow li + li::before { content: "→"; color: var(--muted); padding: 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #fafbfc; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .list-head h2 { margin: 0; }
+</style>
+</head>
+<body data-busy="0">
+<header>
+  <div class="logo">₿</div>
+  <h1>Crypto Payment Service · кабинет магазина</h1>
+  <div class="key">
+    <label for="api-key">API-ключ магазина</label>
+    <input id="api-key" type="password" placeholder="X-API-Key" autocomplete="off">
+  </div>
+  <a href="/docs" target="_blank">API (Swagger)</a>
+</header>
+
+<main>
+  <div class="stack">
+    <section class="card" id="pay-card">
+      <h2>Взять оплату с клиента</h2>
+      <form id="pay-form" novalidate>
+        <label for="order-id">Номер заказа (order_id)</label>
+        <div class="row">
+          <input id="order-id" required maxlength="64">
+          <button type="button" class="secondary" id="new-order-btn" style="flex:0 0 auto">Новый</button>
+        </div>
+        <label for="customer-id">Клиент (имя кошелька, customer_id)</label>
+        <input id="customer-id" placeholder="alice" required>
+        <div class="row">
+          <div>
+            <label for="amount">Сумма</label>
+            <input id="amount" inputmode="decimal" placeholder="0.01" required>
+          </div>
+          <div style="flex:0 0 110px">
+            <label for="currency">Валюта</label>
+            <select id="currency"><option>BTC</option><option>ETH</option></select>
+          </div>
+        </div>
+        <button type="submit" class="primary" id="pay-btn">Списать оплату</button>
+        <div class="hint">1 сатоши = 0.00000001 BTC. Не более 8 знаков после запятой.</div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Найти платёж</h2>
+      <form id="search-form" novalidate>
+        <label for="search-id">ID платежа</label>
+        <div class="row">
+          <input id="search-id" class="mono" placeholder="6f1c…">
+          <button type="submit" class="secondary" id="search-btn" style="flex:0 0 auto">Найти</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="stack">
+    <div id="error" class="alert hidden" role="alert"><b id="error-title"></b><span id="error-text"></span></div>
+
+    <section class="card" id="result-card">
+      <div id="result-empty" class="empty">Здесь появится результат оплаты: статус, txid и все шаги обработки.</div>
+      <div id="result" class="hidden">
+        <div class="result-head">
+          <span id="result-status" class="badge"></span>
+          <span id="result-message" class="msg"></span>
+        </div>
+        <dl>
+          <dt>ID платежа</dt><dd id="result-id"></dd>
+          <dt>Заказ</dt><dd id="result-order"></dd>
+          <dt>Клиент</dt><dd id="result-customer"></dd>
+          <dt>Сумма</dt><dd id="result-amount"></dd>
+          <dt>txid оплаты</dt><dd id="result-txid"></dd>
+          <dt>txid возврата</dt><dd id="result-refund-txid"></dd>
+          <dt>Причина отказа</dt><dd id="result-reason"></dd>
+        </dl>
+        <div style="font-size:13px;color:var(--muted)">Шаги обработки (история статусов)</div>
+        <ol id="timeline" class="flow"></ol>
+        <button type="button" id="refund-btn" class="danger hidden" style="margin-top:16px">Вернуть деньги клиенту</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>Мои платежи</h2>
+        <button type="button" class="secondary" id="refresh-btn">Обновить</button>
+      </div>
+      <table id="payments">
+        <thead><tr><th>Заказ</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th>Создан</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="payments-empty" class="empty">Платежей пока нет.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const FLOW_LABELS = {
+  CREATED: "Создан", WALLET_VERIFIED: "Кошелёк найден", FUNDS_CONFIRMED: "Денег хватает",
+  COMPLETED: "Списано", FAILED: "Отказ", REFUNDED: "Возвращено",
+};
+let current = null;
+
+function newOrderId() {
+  $("order-id").value = "order-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function setBusy(busy) {
+  document.body.dataset.busy = busy ? "1" : "0";
+  document.querySelectorAll("button").forEach((b) => (b.disabled = busy));
+}
+
+function showError(title, text, code) {
+  $("error-title").textContent = title;
+  $("error-text").textContent = text || "";
+  $("error").dataset.code = code || "";
+  $("error").classList.remove("hidden");
+}
+
+function hideError() {
+  $("error").classList.add("hidden");
+  $("error").dataset.code = "";
+}
+
+function apiKey() {
+  const key = $("api-key").value.trim();
+  if (!key) {
+    showError("Введите API-ключ магазина", "Ключ выдаётся каждому магазину (заголовок X-API-Key).", "NO_API_KEY");
+    $("api-key").focus();
+    return null;
+  }
+  return key;
+}
+
+async function api(method, path, body) {
+  const key = apiKey();
+  if (!key) return null;
+  hideError();
+  setBusy(true);
+  try {
+    const res = await fetch(path, {
+      method,
+      headers: { "X-API-Key": key, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      explainError(res.status, data);
+      return null;
+    }
+    return data;
+  } catch (e) {
+    showError("Сервис недоступен", String(e), "NETWORK");
+    return null;
+  } finally {
+    setBusy(false);
+  }
+}
+
+function explainError(status, data) {
+  if (status === 401) return showError("Неверный API-ключ", "Проверьте ключ магазина.", "UNAUTHORIZED");
+  if (status === 404) return showError("Платёж не найден", "Нет платежа с таким ID у вашего магазина.", data.error || "NOT_FOUND");
+  if (data.error === "DUPLICATE_ORDER")
+    return showError("Такой заказ уже оплачивался",
+      "Повторное списание запрещено. ID существующего платежа: " + data.existing_payment_id, "DUPLICATE_ORDER");
+  if (data.error === "INVALID_STATUS")
+    return showError("Действие недоступно для этого статуса", data.detail, "INVALID_STATUS");
+  if (status === 422) {
+    const detail = Array.isArray(data.detail)
+      ? data.detail.map((d) => `${d.loc[d.loc.length - 1]}: ${d.msg}`).join("; ")
+      : data.detail;
+    return showError("Ошибка в данных", detail, "VALIDATION_ERROR");
+  }
+  if (status === 502) return showError("Кошелёк недоступен", data.detail, "WALLET_ERROR");
+  showError("Ошибка " + status, data.detail || "", data.error || String(status));
+}
+
+function render(p) {
+  current = p;
+  $("result-empty").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("result").dataset.paymentId = p.id;
+  const badge = $("result-status");
+  badge.textContent = p.status;
+  badge.className = "badge " + (["COMPLETED", "REFUNDED", "FAILED"].includes(p.status) ? p.status : "other");
+  $("result-message").textContent = p.message;
+  $("result-id").textContent = p.id;
+  $("result-order").textContent = p.order_id;
+  $("result-customer").textContent = p.customer_id;
+  $("result-amount").textContent = p.amount + " " + p.currency;
+  $("result-txid").textContent = p.txid || "—";
+  $("result-refund-txid").textContent = p.refund_txid || "—";
+  $("result-reason").textContent = p.failure_reason
+    ? p.failure_reason + (p.failure_message ? " (" + p.failure_message + ")" : "") : "—";
+  const tl = $("timeline");
+  tl.innerHTML = "";
+  p.history.forEach((h) => {
+    const li = document.createElement("li");
+    li.dataset.status = h.status;
+    const step = document.createElement("span");
+    step.className = "step";
+    step.textContent = h.status;
+    const small = document.createElement("small");
+    small.textContent = (FLOW_LABELS[h.status] || "") + " · " + new Date(h.at).toLocaleTimeString();
+    step.appendChild(small);
+    li.appendChild(step);
+    tl.appendChild(li);
+  });
+  $("refund-btn").classList.toggle("hidden", p.status !== "COMPLETED");
+}
+
+async function loadList() {
+  const data = await api("GET", "/api/v1/payments?limit=50");
+  if (!data) return;
+  const tbody = document.querySelector("#payments tbody");
+  tbody.innerHTML = "";
+  data.forEach((p) => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = p.id;
+    [p.order_id, p.customer_id, p.amount + " " + p.currency, p.status,
+     new Date(p.created_at).toLocaleString()].forEach((text, i) => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      if (i === 3) td.className = "status";
+      tr.appendChild(td);
+    });
+    tr.addEventListener("click", () => openPayment(p.id));
+    tbody.appendChild(tr);
+  });
+  $("payments-empty").classList.toggle("hidden", data.length > 0);
+}
+
+async function openPayment(id) {
+  const p = await api("GET", "/api/v1/payments/" + encodeURIComponent(id));
+  if (p) render(p);
+}
+
+$("pay-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const p = await api("POST", "/api/v1/payments", {
+    order_id: $("order-id").value.trim(),
+    customer_id: $("customer-id").value.trim(),
+    amount: $("amount").value.trim(),
+    currency: $("currency").value,
+  });
+  if (!p) return;
+  render(p);
+  newOrderId();
+  await loadList();
+});
+
+$("search-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const id = $("search-id").value.trim();
+  if (!id) return showError("Введите ID платежа", "", "NO_ID");
+  openPayment(id);
+});
+
+$("refund-btn").addEventListener("click", async () => {
+  if (!current) return;
+  const p = await api("POST", "/api/v1/payments/" + encodeURIComponent(current.id) + "/refund");
+  if (!p) return;
+  render(p);
+  await loadList();
+});
+
+$("refresh-btn").addEventListener("click", loadList);
+$("new-order-btn").addEventListener("click", newOrderId);
+$("api-key").addEventListener("change", () => { if ($("api-key").value.trim()) loadList(); });
+newOrderId();
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ from app.adapters.bitcoin_rpc import BitcoinRpcClient
 from app.adapters.in_memory import FakeWallet
 from app.adapters.sqlite_repository import SqlitePaymentRepository
 from app.api.routes import health_router, router
+from app.web import web_router
 from app.config import Settings
 from app.domain.errors import (
     DuplicateOrderError,
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None, service: PaymentService | None 
     app.state.payment_service = service
     app.include_router(health_router)
     app.include_router(router)
+    app.include_router(web_router)
     _register_error_handlers(app)
     return app
 

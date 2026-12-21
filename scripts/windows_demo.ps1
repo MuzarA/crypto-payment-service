@@ -41,11 +41,25 @@ function Find-Python {
 }
 $PyExe = $null; $PyPrefix = @()
 if (-not (Find-Python)) {
-    Write-Host "Python 3.10+ не найден. Устанавливаю Python 3.12 через winget..." -ForegroundColor Yellow
+    Write-Host "Python 3.10+ не найден. Устанавливаю Python 3.12 только для текущего пользователя (без прав администратора)..." -ForegroundColor Yellow
     $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-    winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
-    $ErrorActionPreference = $old
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements
+    }
     $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+    if (-not (Find-Python)) {
+        try {
+            Write-Host "Скачиваю установщик Python с python.org..."
+            $inst = Join-Path $env:TEMP "python-3.12.8-amd64.exe"
+            Invoke-WebRequest -UseBasicParsing "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe" -OutFile $inst
+            Write-Host "Устанавливаю (1-2 минуты)..."
+            Start-Process -FilePath $inst -ArgumentList @("/quiet", "InstallAllUsers=0", "PrependPath=1", "Include_test=0") -Wait
+        } catch { Write-Host "Не удалось скачать или установить Python: $_" -ForegroundColor Red }
+        $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+        $localPy = Join-Path $env:LOCALAPPDATA "Programs\Python\Python312"
+        if (Test-Path (Join-Path $localPy "python.exe")) { $env:Path = "$localPy;" + $env:Path }
+    }
+    $ErrorActionPreference = $old
     if (-not (Find-Python)) {
         Fail "Не удалось установить Python. Установите его с https://www.python.org/downloads/ (галочка 'Add python.exe to PATH') и запустите этот файл ещё раз."
     }

@@ -1,0 +1,46 @@
+{
+    // Вкладка «Запуск и отладка» (F5).
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Запустить сервис (кабинет магазина)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "WALLET_BACKEND": "fake",
+                "MERCHANT_API_KEYS": "demo-shop:demo-key,another-shop:another-key",
+                "DB_PATH": "${workspaceFolder}/demo_payments.db"
+            },
+            "serverReadyAction": {
+                "pattern": "Uvicorn running on (https?://\\S+)",
+                "uriFormat": "%s/",
+                "action": "openExternally"
+            },
+            "justMyCode": true
+        },
+        {
+            "name": "Selenium-тесты (с окном Chrome)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["ui_tests", "-v"],
+            "cwd": "${workspaceFolder}",
+            "env": { "HEADLESS": "0" },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Модульные тесты",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests", "-v"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

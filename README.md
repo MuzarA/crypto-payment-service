@@ -49,6 +49,16 @@ pytest
 WALLET_BACKEND=fake uvicorn app.main:app --reload
 ```
 
+## Как показать в VS Code
+
+Проект уже настроен для VS Code (папка `.vscode`).
+
+1. **Файл → Открыть папку** → папка проекта. Установите предложенное расширение **Python**.
+2. `Ctrl+Shift+P` → **Python: Create Environment** → **Venv** → версия Python → отметить `requirements-ui.txt` → OK. VS Code сам создаст окружение и поставит зависимости.
+3. **Тесты:** слева значок колбы (**Тестирование**) → видны `tests` (48 модульных) и `ui_tests` (20 Selenium) → **Run Tests** (▶▶). Selenium откроет Chrome и пройдёт сценарии.
+4. **Сервис:** слева **Запуск и отладка** (`Ctrl+Shift+D`) → «Запустить сервис (кабинет магазина)» → **F5**. Браузер откроет `http://127.0.0.1:8000/`, ключ `demo-key`.
+5. **Документы:** открыть `docs/06_test_strategy.md` или `docs/07_test_cases.md` → `Ctrl+Shift+V` (просмотр).
+
 ## Запуск на Windows в один клик (для защиты)
 
 Нужны только Python 3.10+ (если его нет, скрипт попробует поставить сам) и Google Chrome. Docker и Bitcoin Core не нужны.

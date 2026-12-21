@@ -1,0 +1,19 @@
+{
+    // Вкладка «Тестирование» (значок колбы): pytest находит и модульные тесты (tests/),
+    // и Selenium-тесты веб-интерфейса (ui_tests/).
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["tests", "ui_tests", "-v"],
+    "python.testing.cwd": "${workspaceFolder}",
+
+    // Переменные для тестов: HEADLESS=0 — Selenium показывает окно Chrome.
+    "python.envFile": "${workspaceFolder}/.vscode/test.env",
+
+    // Интерпретатор из виртуального окружения проекта (создаётся командой «Python: Create Environment»).
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.pytest_cache": true
+    }
+}

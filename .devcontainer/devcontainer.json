@@ -1,0 +1,21 @@
+{
+    // GitHub Codespaces: VS Code в браузере, ничего не нужно устанавливать на компьютер.
+    // Code → Codespaces → Create codespace. Python, Chromium и зависимости ставятся сами.
+    "name": "Crypto Payment Service",
+    "image": "mcr.microsoft.com/devcontainers/python:3.12",
+    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y chromium chromium-driver && pip install -r requirements-ui.txt",
+    "containerEnv": {
+        "CHROMEDRIVER": "/usr/bin/chromedriver",
+        "HEADLESS": "1"
+    },
+    "forwardPorts": [8000],
+    "portsAttributes": {
+        "8000": { "label": "Кабинет магазина", "onAutoForward": "openBrowser" }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": ["ms-python.python", "ms-python.debugpy"],
+            "settings": { "python.defaultInterpreterPath": "/usr/local/bin/python" }
+        }
+    }
+}

@@ -9,8 +9,6 @@
     // Переменные для тестов: HEADLESS=0 — Selenium показывает окно Chrome.
     "python.envFile": "${workspaceFolder}/.vscode/test.env",
 
-    // Интерпретатор из виртуального окружения проекта (создаётся командой «Python: Create Environment»).
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
 
     "files.exclude": {
         "**/__pycache__": true,

@@ -59,6 +59,10 @@ WALLET_BACKEND=fake uvicorn app.main:app --reload
 4. **Сервис:** слева **Запуск и отладка** (`Ctrl+Shift+D`) → «Запустить сервис (кабинет магазина)» → **F5**. Браузер откроет `http://127.0.0.1:8000/`, ключ `demo-key`.
 5. **Документы:** открыть `docs/06_test_strategy.md` или `docs/07_test_cases.md` → `Ctrl+Shift+V` (просмотр).
 
+## Без установки: VS Code в браузере (GitHub Codespaces)
+
+Если на компьютере нет Python и его нельзя поставить: на странице репозитория **Code → Codespaces → Create codespace**. Откроется VS Code в браузере, Python, Chromium и зависимости поставятся сами (2–4 минуты). Дальше всё как в VS Code: вкладка **Тестирование** → **Run Tests**; **F5** → «Запустить сервис». Selenium в Codespaces работает без окна браузера, результат видно по зелёным галочкам.
+
 ## Запуск на Windows в один клик (для защиты)
 
 Нужны только Python 3.10+ (если его нет, скрипт попробует поставить сам) и Google Chrome. Docker и Bitcoin Core не нужны.

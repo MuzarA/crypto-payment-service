@@ -91,7 +91,10 @@ def base_url():
 @pytest.fixture(scope="session")
 def driver():
     options = webdriver.ChromeOptions()
-    if os.getenv("HEADLESS", "1") != "0":
+    headless = os.getenv("HEADLESS", "1") != "0"
+    if sys.platform.startswith("linux") and not (os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")):
+        headless = True  # нет экрана (Codespaces, сервер): окно браузера показать негде
+    if headless:
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1400,1000")
     options.add_argument("--no-sandbox")
